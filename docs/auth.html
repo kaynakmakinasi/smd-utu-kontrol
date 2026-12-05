@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Girişi — SMD Ütü Kontrol</title>
+  <style>
+    :root { --bg:#0b0f17; --card:#121927; --border:#2a364a; --text:#e2e8f0; --muted:#94a3b8; --cyan:#38bdf8; --green:#22c55e; --red:#ef4444; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at top, #172033, var(--bg)); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .card { width:100%; max-width:460px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px; box-shadow:0 24px 60px rgba(0,0,0,0.5); text-align:center; }
+    h1 { margin:0 0 8px; font-size:21px; color:#fff; }
+    p { margin:0 0 18px; color:var(--muted); font-size:14px; line-height:1.55; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:13px 18px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; color:#111827; font-weight:700; font-size:15px; cursor:pointer; }
+    .btn:hover { background:#f1f5f9; }
+    .btn-green { background:var(--green); color:#052e16; border-color:var(--green); margin-top:10px; }
+    .btn-ghost { background:#1e293b; color:var(--text); border-color:var(--border); margin-top:10px; font-size:13px; }
+    .status { margin-top:16px; padding:12px; border-radius:10px; font-size:13px; display:none; word-break:break-all; }
+    .status.ok { display:block; background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.5); color:#86efac; }
+    .status.err { display:block; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.5); color:#fecaca; }
+    textarea { width:100%; margin-top:10px; background:#0b0f17; color:#94a3b8; border:1px solid var(--border); border-radius:8px; padding:8px; font-family:monospace; font-size:11px; height:72px; resize:none; display:none; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔐 SMD Ütü Kontrol — Google Girişi</h1>
+    <p id="desc">Uygulamaya güvenli şekilde dönmek için Google hesabınızla doğrulama yapın.</p>
+    <button id="btn-signin" class="btn">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.7-4.9 6.8-4.9z"/></svg>
+      Google Hesabımı Seç ve Doğrula
+    </button>
+    <div id="status" class="status"></div>
+    <a id="btn-return-app" class="btn btn-green hidden" href="#">Uygulamaya Dön</a>
+    <textarea id="token-box" readonly></textarea>
+    <button id="btn-copy-token" class="btn btn-ghost hidden">Giriş Kodunu Kopyala (Manuel Yedek)</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyAHk15kVLns0Fo4dEV8D0HKhKI6xEchjEU',
+      authDomain: 'smd-utu-kontrol.firebaseapp.com',
+      projectId: 'smd-utu-kontrol',
+      storageBucket: 'smd-utu-kontrol.firebasestorage.app',
+      messagingSenderId: '423663909414',
+      appId: '1:423663909414:web:b1f385c9444244a35244e7',
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    const params = new URLSearchParams(location.search);
+    const mode = params.get('mode') || 'web';
+    const port = params.get('port') || '';
+
+    const statusEl = document.getElementById('status');
+    const btnSignin = document.getElementById('btn-signin');
+    const btnReturn = document.getElementById('btn-return-app');
+    const tokenBox = document.getElementById('token-box');
+    const btnCopy = document.getElementById('btn-copy-token');
+
+    function showStatus(msg, ok) {
+      statusEl.textContent = msg;
+      statusEl.className = 'status ' + (ok ? 'ok' : 'err');
+    }
+
+    btnCopy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(tokenBox.value);
+        btnCopy.textContent = '✓ Kopyalandı! Uygulamaya yapıştırın.';
+      } catch {
+        tokenBox.select();
+        document.execCommand('copy');
+        btnCopy.textContent = '✓ Kopyalandı!';
+      }
+    });
+
+    btnSignin.addEventListener('click', async () => {
+      btnSignin.disabled = true;
+      try {
+        const res = await signInWithPopup(auth, provider);
+        const cred = GoogleAuthProvider.credentialFromResult(res);
+        const idToken = cred && cred.idToken;
+        if (!idToken) throw new Error('Google kimlik belirteci alınamadı.');
+
+        showStatus('✓ Giriş başarılı: ' + (res.user.email || '') + ' — uygulamaya yönlendiriliyorsunuz...', true);
+
+        if (mode === 'electron' && port) {
+          const cbUrl = `http://127.0.0.1:${encodeURIComponent(port)}/auth-callback?id_token=${encodeURIComponent(idToken)}`;
+          btnReturn.href = cbUrl;
+          btnReturn.classList.remove('hidden');
+          location.href = cbUrl;
+        } else if (mode === 'android') {
+          const deepUrl = `utukontrol://auth?id_token=${encodeURIComponent(idToken)}`;
+          btnReturn.href = deepUrl;
+          btnReturn.classList.remove('hidden');
+          tokenBox.value = idToken;
+          tokenBox.style.display = 'block';
+          btnCopy.classList.remove('hidden');
+          location.href = deepUrl;
+        } else {
+          location.href = './app/';
+        }
+      } catch (e) {
+        showStatus('Hata: ' + (e.message || e), false);
+        btnSignin.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

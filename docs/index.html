@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>SMD Ütü Kontrol — Uygulama İndir &amp; Kullanım Kılavuzu</title>
+  <style>
+    :root {
+      --bg:#0b0f17; --card:#121927; --card2:#192336; --border:#2a364a;
+      --text:#e2e8f0; --muted:#94a3b8; --cyan:#38bdf8; --green:#22c55e;
+      --orange:#fb923c; --red:#ef4444; --yellow:#facc15; --gold:#eab308;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0; background:radial-gradient(ellipse at top, #172033 0%, var(--bg) 55%);
+      color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      line-height:1.6;
+    }
+    .wrap { max-width:960px; margin:0 auto; padding:24px 18px 64px; }
+    .hero {
+      background:linear-gradient(145deg, rgba(25,35,54,0.9), rgba(14,20,33,0.96));
+      border:1px solid var(--border); border-radius:20px; padding:30px 24px;
+      text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.45);
+    }
+    .pill {
+      display:inline-block; padding:4px 12px; border-radius:99px; font-size:12px;
+      font-weight:700; letter-spacing:0.4px; color:var(--cyan);
+      background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35);
+      margin-bottom:12px;
+    }
+    h1 { margin:0 0 10px; font-size:clamp(24px, 4.5vw, 36px); color:#fff; letter-spacing:-0.5px; }
+    .hero p { max-width:650px; margin:0 auto 22px; color:var(--muted); font-size:15px; }
+    .primary-dl-wrap { margin:18px 0 14px; }
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:13px 22px; border-radius:12px; font-weight:700; font-size:15px;
+      text-decoration:none; cursor:pointer; transition:transform .12s ease, opacity .15s;
+      border:1px solid transparent;
+    }
+    .btn:hover { transform:translateY(-1px); opacity:0.95; }
+    .btn-primary { background:linear-gradient(135deg, #22c55e, #16a34a); color:#052e16; box-shadow:0 8px 24px rgba(34,197,94,0.28); }
+    .btn-cyan { background:rgba(56,189,248,0.16); color:var(--cyan); border-color:rgba(56,189,248,0.5); }
+    .btn-card { background:var(--card2); color:var(--text); border-color:var(--border); width:100%; font-size:14px; padding:12px 16px; }
+    .btn-card.recommended { border-color:var(--green); background:rgba(34,197,94,0.12); color:#86efac; }
+    .dl-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:18px; }
+    @media (max-width:720px) { .dl-grid { grid-template-columns:1fr; } }
+    .dl-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; text-align:left; display:flex; flex-direction:column; gap:8px; }
+    .dl-card.recommended { border-color:var(--green); box-shadow:0 0 0 1px rgba(34,197,94,0.35); }
+    .dl-title { font-weight:800; font-size:16px; display:flex; align-items:center; justify-content:space-between; }
+    .dl-tag { font-size:11px; padding:2px 8px; border-radius:99px; background:rgba(56,189,248,0.14); color:var(--cyan); }
+    .dl-card.recommended .dl-tag { background:rgba(34,197,94,0.2); color:#86efac; }
+    .dl-meta { font-size:12.5px; color:var(--muted); flex:1; }
+    section { margin-top:26px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px 20px; }
+    h2 { margin:0 0 14px; font-size:20px; color:#fff; display:flex; align-items:center; gap:8px; }
+    .steps { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
+    @media (max-width:760px) { .steps { grid-template-columns:repeat(2, 1fr); } }
+    @media (max-width:460px) { .steps { grid-template-columns:1fr; } }
+    .step { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .step-n { display:inline-flex; width:26px; height:26px; border-radius:50%; align-items:center; justify-content:center; background:rgba(56,189,248,0.18); color:var(--cyan); font-weight:800; font-size:13px; margin-bottom:8px; }
+    .step h3 { margin:0 0 5px; font-size:14px; color:#fff; }
+    .step p { margin:0; font-size:12.5px; color:var(--muted); }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    th, td { padding:10px 12px; border-bottom:1px solid var(--border); text-align:left; }
+    th { color:var(--cyan); font-size:12px; text-transform:uppercase; letter-spacing:0.4px; }
+    .warn-box {
+      background:rgba(239,68,68,0.13); border:1.5px solid rgba(239,68,68,0.75);
+      border-radius:14px; padding:18px; color:#fecaca; font-size:13.5px;
+    }
+    .warn-box h3 { margin:0 0 8px; color:var(--yellow); font-size:16px; }
+    .warn-box ul { margin:8px 0 0; padding-left:20px; }
+    .warn-box li { margin-bottom:6px; }
+    .footer { text-align:center; margin-top:28px; color:var(--muted); font-size:12.5px; }
+    .verse { color:var(--gold); font-style:italic; margin-bottom:6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="pill">ESP32-S3 • BLE 5.0 • 220V / 2000W SMD Reflow</div>
+      <h1>SMD Ütü Kontrol Sistemi</h1>
+      <p>Akıllı SMD Lehimleme (Reflow) &amp; Sabit Sıcak Tabla kontrol uygulaması. Ütüyü açmak ve kullanmak için uygulamayı indirin veya tarayıcıdan direkt bağlanın.</p>
+
+      <div class="primary-dl-wrap">
+        <a id="btn-smart-dl" class="btn btn-primary" href="https://github.com/kaynakmakinasi/smd-utu-kontrol/releases/latest">
+          ⬇ Cihazınız İçin Uygulamayı İndir
+        </a>
+        <a class="btn btn-cyan" style="margin-left:8px;margin-top:8px" href="./app/">
+          ⚡ Kurulumsuz Tarayıcıdan Aç (Web BLE)
+        </a>
+      </div>
+      <div id="os-detect-note" style="font-size:12.5px;color:var(--muted)"></div>
+
+      <div class="dl-grid">
+        <div class="dl-card" id="card-android">
+          <div class="dl-title"><span>📱 Android APK</span><span class="dl-tag">Android 8+</span></div>
+          <div class="dl-meta">Native Bluetooth LE (BLE 5.0), Google girişi, canlı Reflow grafiği ve CSV kayıt. (~4.5 MB)</div>
+          <a class="btn btn-card" href="https://github.com/kaynakmakinasi/smd-utu-kontrol/releases/download/v1.0.0/SMD-Utu-Kontrol-1.0.0-android.apk">Android .APK İndir</a>
+        </div>
+        <div class="dl-card" id="card-win">
+          <div class="dl-title"><span>🪟 Windows</span><span class="dl-tag">Win 10/11 x64</span></div>
+          <div class="dl-meta">Kurulumsuz taşınabilir ZIP paketi. Klasöre çıkarıp <code>SMD Utu Kontrol.exe</code> çalıştırın.</div>
+          <a class="btn btn-card" href="https://github.com/kaynakmakinasi/smd-utu-kontrol/releases/download/v1.0.0/SMD-Utu-Kontrol-1.0.0-win.zip">Windows .ZIP İndir</a>
+        </div>
+        <div class="dl-card" id="card-linux">
+          <div class="dl-title"><span>🐧 Linux</span><span class="dl-tag">x64 tar.gz</span></div>
+          <div class="dl-meta">Ubuntu/Debian BlueZ BLE 5.0 destekli taşınabilir paket. Çıkarıp <code>./utu-kontrol</code> çalıştırın.</div>
+          <a class="btn btn-card" href="https://github.com/kaynakmakinasi/smd-utu-kontrol/releases/download/v1.0.0/utu-kontrol-1.0.0.tar.gz">Linux .TAR.GZ İndir</a>
+        </div>
+      </div>
+    </div>
+
+    <section id="kilavuz">
+      <h2>📘 Nasıl Kullanılır? (4 Adımda Güvenli Başlangıç)</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-n">1</div>
+          <h3>Uygulamayı Aç</h3>
+          <p>Telefonuna Android APK kur, PC'ye indir veya Chrome/Brave üzerinden <strong>Tarayıcıdan Aç</strong> butonuna bas.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">2</div>
+          <h3>BLE ile Bağlan</h3>
+          <p>Üstten <strong>Bağlan</strong>'a basıp listeden <code>CrowPanel-OTA</code> cihazını seç.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">3</div>
+          <h3>Google &amp; Kurallar</h3>
+          <p>Google hesabınla giriş yap, bilgilerini doldur, kuralları en alta kadar okuyup onayla → ütü kilidi açılır.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">4</div>
+          <h3>Lehimle &amp; Kilitle</h3>
+          <p>JEDEC profilini seçip <strong>Reflow Başlat</strong>. Soğuma uyarısı gelince PCB'yi cımbızla al, işin bitince kilitle.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>📈 Dahili JEDEC Reflow Profilleri (15.5s Öngörülü Kontrol)</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>Profil</th><th>Alaşım</th><th>Erime (Liquidus)</th><th>Tepe Sıcaklık</th><th>Kullanım Alanı</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Düşük Isı</strong></td><td>Sn42 / Bi58</td><td>138 °C</td><td>165 °C</td><td>Isıya hassas LED, esnek PCB, düşük sıcaklık lehim pastası</td></tr>
+            <tr><td><strong>Kurşunsuz (Varsayılan)</strong></td><td>SAC305 (Sn96.5/Ag3/Cu0.5)</td><td>217 °C</td><td>245 °C</td><td>Standart RoHS kurşunsuz SMD PCB montajı (MAE ~1.2 °C)</td></tr>
+            <tr><td><strong>Kurşunlu</strong></td><td>Sn63 / Pb37</td><td>183 °C</td><td>220 °C</td><td>Prototip &amp; laboratuvar kurşunlu krem lehim</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="warn-box">
+        <h3>⛔ GÜVENLİK KURALLARI &amp; KESİN SORUMLULUK UYARISI</h3>
+        <p style="margin:0 0 8px">Bu cihaz <strong>220V / 2000W</strong> yüksek güçle çalışan endüstriyel tip bir ısıtıcıdır. Her güç açılışında kilitli başlar; kilit açıldığı anda Google hesabınız, adınız, öğrenci/personel numaranız ve saat bilgisi <strong>silinemez bulut kaydına ve cihazın dahili kara kutusuna</strong> işlenir.</p>
+        <ul>
+          <li><strong>Yanık Tehlikesi:</strong> Tabla 50 °C üzerindeyken ekranda kırmızı <em>TABLA SICAK</em> uyarısı yanıp söner — soğumadan asla dokunmayın.</li>
+          <li><strong>Gözetimsiz Bırakma Yasağı:</strong> Cihaz ısıtırken başından ayrılmayın. Sıcak Tabla modunda 10 dk hareketsizlikte otomatik kapanır.</li>
+          <li><strong>Donanım Güvenliği:</strong> 315 °C aşırı ısı kesmesi, termokupl kopma koruması, termal kaçak koruması ve 5 sn Watchdog aktiftir. Kutu kapağını açmak veya cihaza müdahale etmek kesinlikle yasaktır.</li>
+          <li><strong>Sorumluluk:</strong> Hatalı kullanım, kurcalama veya açık bırakma sonucu oluşacak tüm maddi hasar ve laboratuvar sorumluluğu doğrudan kilidi açan kullanıcıya aittir.</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="footer">
+      <div class="verse">“Attığın zaman sen atmadın, ancak Allah attı.” (Enfâl 8:17)</div>
+      <div>Akdeniz Üniversitesi • Otomatik Kontrol &amp; Gömülü Sistemler • BLE Cihaz Adı: <code>CrowPanel-OTA</code></div>
+    </div>
+  </div>
+
+  <script>
+    const ua = navigator.userAgent || '';
+    const smartBtn = document.getElementById('btn-smart-dl');
+    const note = document.getElementById('os-detect-note');
+    const base = 'https://github.com/kaynakmakinasi/smd-utu-kontrol/releases/download/v1.0.0/';
+    let rec = null;
+    if (/Android/i.test(ua)) {
+      rec = { id:'card-android', label:'⬇ Android APK İndir (~4.5 MB)', url: base + 'SMD-Utu-Kontrol-1.0.0-android.apk', txt:'Cihazınız Android olarak algılandı.' };
+    } else if (/Windows/i.test(ua)) {
+      rec = { id:'card-win', label:'⬇ Windows Uygulamasını İndir (.ZIP)', url: base + 'SMD-Utu-Kontrol-1.0.0-win.zip', txt:'Cihazınız Windows olarak algılandı.' };
+    } else if (/Linux/i.test(ua)) {
+      rec = { id:'card-linux', label:'⬇ Linux Uygulamasını İndir (.TAR.GZ)', url: base + 'utu-kontrol-1.0.0.tar.gz', txt:'Cihazınız Linux olarak algılandı.' };
+    }
+    if (rec) {
+      smartBtn.textContent = rec.label;
+      smartBtn.href = rec.url;
+      note.textContent = rec.txt;
+      const c = document.getElementById(rec.id);
+      if (c) {
+        c.classList.add('recommended');
+        const b = c.querySelector('.btn-card');
+        if (b) b.classList.add('recommended');
+      }
+    }
+  </script>
+</body>
+</html>

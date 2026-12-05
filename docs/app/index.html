@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>SMD Ütü Kontrol — Reflow &amp; Sıcak Tabla</title>
+  <script type="module" crossorigin src="./assets/index-CdKtXPhj.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-S9rmwWYU.css">
+</head>
+<body>
+  <!-- Enfâl 8:17 Açılış Kartı -->
+  <div id="verse-splash" class="splash-overlay">
+    <div class="splash-card" id="splash-card">
+      <div class="splash-inner">
+        <div class="splash-ref">• ENFÂL SURESİ • 8:17 •</div>
+        <div class="splash-divider"><span></span><i></i><span></span></div>
+        <div class="splash-arabic" dir="rtl" lang="ar">وَمَا رَمَيْتَ إِذْ رَمَيْتَ وَلَـٰكِنَّ اللَّهَ رَمَىٰ</div>
+        <div class="splash-turkish">“Attığın zaman sen atmadın, ancak Allah attı.”</div>
+        <div class="splash-divider small"><span></span><i></i><span></span></div>
+        <div class="splash-brand">SMD REFLOW &bull; ISITICI ÜTÜ KONTROL</div>
+        <div class="splash-hint">Devam etmek için dokunun veya bekleyin</div>
+        <div class="splash-bar"><div class="splash-bar-fill" id="splash-bar-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Electron BLE Cihaz Seçici Modalı -->
+  <div id="ble-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Bluetooth Cihazı Seç</h3>
+          <p class="muted-sm">Yakındaki BLE 5.0 cihazlar taranıyor...</p>
+        </div>
+        <button id="ble-modal-cancel" class="btn btn-ghost btn-sm">İptal</button>
+      </div>
+      <div id="ble-device-list" class="ble-device-list">
+        <div class="ble-scanning-row"><span class="spinner"></span> CrowPanel-OTA aranıyor...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zorunlu Google Girişi + Kimlik + Kullanım Kuralları & Kilit Açma Modalı -->
+  <div id="auth-modal" class="modal-overlay hidden">
+    <div class="modal-card auth-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>🔐 Cihaz Kilidi — Kimlik Doğrulama &amp; Kurallar</h3>
+          <p class="muted-sm">Her güç açılışında Google hesabıyla giriş ve kuralların onayı zorunludur.</p>
+        </div>
+        <button id="auth-modal-close" class="btn btn-ghost btn-sm">Kapat</button>
+      </div>
+
+      <!-- Adım 1: Google Hesabı -->
+      <div class="auth-section">
+        <div class="auth-step-title"><span class="step-num">1</span> Google Hesabı ile Doğrula</div>
+        <div id="auth-signed-out-box">
+          <button id="btn-google-signin" class="btn btn-google full">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.7-4.9 6.8-4.9z"/></svg>
+            Google ile Giriş Yap
+          </button>
+          <details class="mt-8" id="manual-token-box">
+            <summary class="muted-sm" style="cursor:pointer">Tarayıcı otomatik dönmediyse giriş kodunu yapıştır</summary>
+            <div class="two-col-inline mt-8">
+              <input id="input-manual-token" type="text" class="text-input" placeholder="Tarayıcıdan kopyalanan kodu yapıştırın..." />
+              <button id="btn-manual-token" class="btn btn-primary btn-sm">Doğrula</button>
+            </div>
+          </details>
+        </div>
+        <div id="auth-signed-in-box" class="auth-user-pill hidden">
+          <div>
+            <strong id="auth-user-name">—</strong>
+            <div class="muted-sm" id="auth-user-email">—</div>
+          </div>
+          <div class="auth-user-actions">
+            <span id="auth-role-badge" class="mode-chip">KULLANICI</span>
+            <button id="btn-google-logout" class="btn btn-ghost btn-xs">Çıkış</button>
+          </div>
+        </div>
+        <div id="auth-ban-alert" class="ban-alert hidden">
+          ⛔ Bu hesap yönetici tarafından engellenmiştir veya onay beklemektedir. Ütü kilidini açamazsınız.
+        </div>
+      </div>
+
+      <!-- Adım 2: Kimlik & İletişim -->
+      <div class="auth-section" id="auth-profile-section">
+        <div class="auth-step-title"><span class="step-num">2</span> Kullanıcı Bilgileri (Kayıt &amp; Sorumluluk İçin)</div>
+        <div class="form-grid-2">
+          <label class="field-label">
+            <span>Ad Soyad *</span>
+            <input id="prof-name" type="text" class="text-input" maxlength="40" placeholder="Adınız Soyadınız" />
+          </label>
+          <label class="field-label">
+            <span>Öğrenci / Personel No *</span>
+            <input id="prof-student-id" type="text" class="text-input" maxlength="16" placeholder="Örn: 20220805015" />
+          </label>
+          <label class="field-label">
+            <span>Telefon *</span>
+            <input id="prof-phone" type="tel" class="text-input" maxlength="18" placeholder="05XX XXX XX XX" />
+          </label>
+          <label class="field-label">
+            <span>Bölüm / Lab *</span>
+            <input id="prof-dept" type="text" class="text-input" maxlength="40" placeholder="Örn: Elektrik-Elektronik Müh." />
+          </label>
+        </div>
+      </div>
+
+      <!-- Adım 3: Sert Güvenlik Kuralları & Taahhüt -->
+      <div class="auth-section">
+        <div class="auth-step-title">
+          <span class="step-num">3</span> Kullanım &amp; Güvenlik Kuralları
+          <span id="rules-scroll-hint" class="scroll-hint">⬇ En alta kadar okuyun</span>
+        </div>
+        <div id="rules-scroll-box" class="rules-scroll-box">
+          <ol class="rules-list">
+            <li><strong>220V / 2000W Yüksek Güç &amp; Yanık Tehlikesi:</strong> Isıtıcı tabla 250–300 °C sıcaklığa ulaşır. İşlem bitse dahi tabla 50 °C altına düşmeden kesinlikle dokunmayın; kırmızı <em>TABLA SICAK</em> uyarısını dikkate alın.</li>
+            <li><strong>Başından Ayrılma Yasağı:</strong> Reflow veya Sıcak Tabla çalışırken cihazın başından ayrılmak, üzerine yanıcı madde, plastik, lehim teli rulosu veya çıplak kablo bırakmak kesinlikle yasaktır.</li>
+            <li><strong>Donanıma Müdahale Yasağı:</strong> Cihaz kutusunu açmak, USB portunu kurcalamak, termokupl kablosunu çekmek, izinsiz yazılım atmaya çalışmak veya mekanik zorlama yapmak kesinlikle yasaktır.</li>
+            <li><strong>Doğru Kullanım:</strong> Yalnızca SMD PCB lehimleme ve sökme amaçlıdır. Soğuma uyarısı geldiğinde kartı cımbızla dikkatlice alın; işiniz bittiğinde <em>Kilitle</em> butonuna basıp fişi çekin.</li>
+            <li><strong>10 Dakika Unutma Koruması:</strong> Sıcak Tabla modunda 10 dakika işlem yapılmazsa cihaz gücü otomatik keser; ancak bu özellik gözetimsiz kullanım izni vermez.</li>
+          </ol>
+          <div class="stern-warning-box">
+            <strong>⛔ SON UYARI &amp; KESİN SORUMLULUK TAAHHÜDÜ</strong>
+            <p>BU CİHAZ OYUNCAK DEĞİL, 220V / 2000W YÜKSEK GÜÇLÜ LABORATUVAR EKİPMANIDIR. Kilidi açtığınız anda Google hesabınız, adınız, öğrenci/personel numaranız, telefonunuz ve tam tarih-saat bilgisi <strong>silinemez bulut günlüğüne ve cihazın dahili kara kutusuna</strong> kaydedilir.</p>
+            <p>Cihazı bilinçsizce zorlayan, kurcalayan, başından ayrılıp açık bırakan, yakan veya arızalanmasına sebep olan kişi <strong>saniyesi saniyesine tespit edilir</strong>. Oluşacak tüm maddi hasar, onarım maliyeti, laboratuvar disiplin işlemi ve idari sorumluluk <strong>eksiksiz olarak kilidi açan kullanıcıya aittir</strong>. Başkasının emeğini ve cihazını kendi malından daha dikkatli kullan; bu sorumluluğu alamıyorsan cihazı <strong>KESİNLİKLE KULLANMA!</strong></p>
+          </div>
+        </div>
+
+        <div class="rules-checks mt-10">
+          <label class="check-row"><input type="checkbox" id="chk-rule-1" /> <span>220V/2000W güvenlik kurallarını okudum; ısıtıcı çalışırken başından ayrılmayacağım.</span></label>
+          <label class="check-row"><input type="checkbox" id="chk-rule-2" /> <span>Kimliğimin, e-postamın ve kullanım zamanımın bulut günlüğüne ve cihaz kara kutusuna işlenmesini kabul ediyorum.</span></label>
+          <label class="check-row"><input type="checkbox" id="chk-rule-3" /> <span>Hatalı kullanım sonucu oluşacak maddi hasar ve laboratuvar sorumluluğunu tamamen üstleniyorum.</span></label>
+        </div>
+
+        <button id="btn-accept-unlock" class="btn btn-success btn-lg full mt-12" disabled>
+          ✓ Okudum, Kabul Ediyorum &amp; Ütü Kilidini Aç
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Bildirimi -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Ana Uygulama Çerçevesi -->
+  <div class="app-shell">
+    <!-- Üst Durum Çubuğu -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="#38bdf8" stroke-width="1.8" fill="#101827"/>
+            <path d="M6 20 L11 14 L16 12.5 L19 8 L21.5 8 L23 14" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="20.2" cy="8" r="2" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">SMD Ütü Kontrol</span>
+          <span class="brand-sub" id="conn-sub">Bağlı değil</span>
+        </div>
+      </div>
+
+      <!-- Masaüstü Sekmeler -->
+      <nav class="desktop-nav" aria-label="Ana sekmeler">
+        <button class="nav-pill active" data-tab="reflow">Reflow</button>
+        <button class="nav-pill" data-tab="hotplate">Sıcak Tabla</button>
+        <button class="nav-pill" data-tab="logs">Kayıtlar</button>
+        <button class="nav-pill" data-tab="ota">OTA &amp; Sistem</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btn-account" class="btn btn-ghost btn-sm" title="Hesap ve Kilit Durumu">🔐 Giriş Yap</button>
+        <div class="ble-badge" id="ble-badge" title="Bluetooth durumu">
+          <span class="ble-dot"></span>
+          <span class="ble-rune">ᛒ</span>
+          <span id="ble-badge-text">Kapalı</span>
+        </div>
+        <button id="btn-connect" class="btn btn-primary btn-sm">Bağlan</button>
+        <button id="btn-lock-device" class="btn btn-warning btn-sm hidden" title="Isıtıcıyı kapat ve ütüyü kilitle">🔒 Kilitle</button>
+        <button id="btn-estop" class="btn btn-danger btn-sm hidden" title="Isıtıcıyı ve Reflow'u hemen kes">ACİL DURDUR</button>
+      </div>
+    </header>
+
+    <!-- Cihaz Kilitli Uyarı Bandı -->
+    <div id="locked-banner" class="locked-banner hidden">
+      <div>
+        <strong>🔒 ÜTÜ GÜVENLİK KİLİDİ AKTİF:</strong>
+        <span>Isıtma komutları kapalı. Kullanmak için Google ile giriş yapıp kuralları onaylayın.</span>
+      </div>
+      <button id="btn-banner-unlock" class="btn btn-success btn-sm">Kilidi Aç</button>
+    </div>
+
+    <!-- Sıcak Tabla (>50°C) Uyarı Bandı -->
+    <div id="hot-banner" class="hot-banner hidden">
+      <strong>🔥 DİKKAT — TABLA SICAK (&gt;50 °C):</strong>
+      <span id="hot-banner-msg">Yüzeye dokunmayın! Ciddi yanık tehlikesi.</span>
+    </div>
+
+    <!-- Acil Hata / Sensör Uyarı Bandı -->
+    <div id="fault-banner" class="fault-banner hidden">
+      <div class="fault-text">
+        <strong>⚠ SENSÖR / GÜVENLİK UYARISI:</strong>
+        <span id="fault-banner-msg">Termokupl bağlantısını kontrol edin!</span>
+      </div>
+      <button id="btn-clear-fault" class="btn btn-sm btn-warning">Hatayı Temizle</button>
+    </div>
+
+    <!-- Soğuma (PCB'yi Al) Banner -->
+    <div id="cool-banner" class="cool-banner hidden">
+      <strong>✓ REFLOW TAMAMLANDI — SOĞUMA FAZI:</strong>
+      <span>PCB'yi tabladan dikkatlice alın! (Ütü yavaş soğur)</span>
+    </div>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="main-content">
+      <!-- ==================== SEKME 1: REFLOW ==================== -->
+      <section id="tab-reflow" class="tab-panel active">
+        <div class="split-layout">
+          <!-- Sol: Profil ve Canlı Kontroller -->
+          <div class="panel-col side-col">
+            <div class="card hero-temp-card">
+              <div class="hero-top">
+                <span class="label-cap">ANLIK SICAKLIK</span>
+                <span class="mode-chip" id="reflow-mode-chip">HAZIR</span>
+              </div>
+              <div class="hero-reading">
+                <span id="reflow-temp-val" class="temp-huge">--.-</span>
+                <span class="temp-unit">°C</span>
+              </div>
+              <div class="mini-metrics">
+                <div class="mini-metric">
+                  <span>Hedef</span>
+                  <strong id="reflow-target-val" class="txt-cyan">--°C</strong>
+                </div>
+                <div class="mini-metric">
+                  <span>SSR Güç</span>
+                  <strong id="reflow-duty-val" class="txt-orange">%0</strong>
+                </div>
+                <div class="mini-metric">
+                  <span>IO3</span>
+                  <strong id="reflow-io3-val" class="io3-pill">0</strong>
+                </div>
+              </div>
+              <div class="power-bar-track"><div id="reflow-power-bar" class="power-bar-fill"></div></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h4>JEDEC Lehim Profili</h4>
+                <span class="muted-sm" id="profile-meta">245°C tepe</span>
+              </div>
+              <div id="profile-list" class="profile-grid"></div>
+              <div class="action-row mt-12">
+                <button id="btn-reflow-start" class="btn btn-success btn-lg full">▶ REFLOW BAŞLAT</button>
+                <button id="btn-reflow-stop" class="btn btn-danger btn-lg full hidden">■ REFLOW DURDUR</button>
+              </div>
+            </div>
+
+            <div class="card stats-mini-card">
+              <div class="stat-box">
+                <span>Geçen Süre</span>
+                <strong id="reflow-elapsed">00:00</strong>
+              </div>
+              <div class="stat-box">
+                <span>Tepe Isı</span>
+                <strong id="reflow-peak">--.-°C</strong>
+              </div>
+              <div class="stat-box">
+                <span>TAL (≥Erime)</span>
+                <strong id="reflow-tal">0.0 sn</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sağ: Büyük 60fps Canlı Reflow Grafiği -->
+          <div class="panel-col main-col">
+            <div class="card graph-card">
+              <div class="card-head">
+                <div>
+                  <h4 id="graph-title">SAC305 • Kurşunsuz Reflow Eğrisi</h4>
+                  <span class="muted-sm" id="graph-sub">Kesikli: JEDEC hedef • Turuncu: gerçek ölçüm • Kırmızı bar: SSR güç %</span>
+                </div>
+                <div class="graph-actions">
+                  <button id="btn-graph-clear" class="btn btn-ghost btn-xs">Grafiği Temizle</button>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="reflow-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEKME 2: SICAK TABLA ==================== -->
+      <section id="tab-hotplate" class="tab-panel">
+        <div class="split-layout">
+          <div class="panel-col side-col">
+            <div class="card hero-temp-card">
+              <div class="hero-top">
+                <span class="label-cap">SICAK TABLA</span>
+                <span class="mode-chip" id="hp-mode-chip">KAPALI</span>
+              </div>
+              <div class="hero-reading">
+                <span id="hp-temp-val" class="temp-huge">--.-</span>
+                <span class="temp-unit">°C</span>
+              </div>
+              <div class="mini-metrics">
+                <div class="mini-metric">
+                  <span>Aktif Hedef</span>
+                  <strong id="hp-active-sp" class="txt-cyan">150.0°C</strong>
+                </div>
+                <div class="mini-metric">
+                  <span>SSR Güç</span>
+                  <strong id="hp-duty-val" class="txt-orange">%0</strong>
+                </div>
+                <div class="mini-metric">
+                  <span>IO3</span>
+                  <strong id="hp-io3-val" class="io3-pill">0</strong>
+                </div>
+              </div>
+              <div class="power-bar-track"><div id="hp-power-bar" class="power-bar-fill"></div></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h4>Hedef Sıcaklık Ayarı</h4>
+                <strong class="txt-cyan" id="hp-slider-readout">150 °C</strong>
+              </div>
+              <input id="hp-slider" type="range" min="30" max="300" step="1" value="150" class="temp-slider" />
+              <div class="step-btns">
+                <button class="btn btn-ghost btn-sm" data-delta="-10">-10°</button>
+                <button class="btn btn-ghost btn-sm" data-delta="-5">-5°</button>
+                <button class="btn btn-ghost btn-sm" data-delta="-1">-1°</button>
+                <button class="btn btn-ghost btn-sm" data-delta="1">+1°</button>
+                <button class="btn btn-ghost btn-sm" data-delta="5">+5°</button>
+                <button class="btn btn-ghost btn-sm" data-delta="10">+10°</button>
+              </div>
+              <div class="preset-grid mt-12">
+                <button class="preset-chip" data-preset="100">100°C</button>
+                <button class="preset-chip" data-preset="150">150°C</button>
+                <button class="preset-chip" data-preset="180">180°C</button>
+                <button class="preset-chip" data-preset="200">200°C</button>
+                <button class="preset-chip" data-preset="230">230°C</button>
+                <button class="preset-chip" data-preset="260">260°C</button>
+              </div>
+              <div class="hp-mode-actions mt-16">
+                <button id="btn-hp-pid" class="btn btn-success btn-lg">OTO PID BAŞLAT</button>
+                <button id="btn-hp-off" class="btn btn-danger btn-lg">KAPAT</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-col main-col">
+            <div class="card graph-card">
+              <div class="card-head">
+                <div>
+                  <h4>Son 60 Saniye Canlı Sparkline</h4>
+                  <span class="muted-sm">Kesikli çizgi hedef sıcaklığı gösterir</span>
+                </div>
+              </div>
+              <div class="spark-wrap">
+                <canvas id="hp-sparkline"></canvas>
+              </div>
+              <div class="safety-info-box mt-12">
+                <div><strong>Güvenlik Korumaları Aktif (ESP32-S3):</strong></div>
+                <ul>
+                  <li>315 °C aşırı sıcaklık otomatik kesme</li>
+                  <li>Termokupl kopma anında SSR kesme</li>
+                  <li>Termal kaçak koruması (22 sn / +2 °C)</li>
+                  <li>5 sn Donanım Watchdog koruması</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEKME 3: KAYITLAR & ANALİZ ==================== -->
+      <section id="tab-logs" class="tab-panel">
+        <div class="split-layout">
+          <div class="panel-col side-col">
+            <div class="card">
+              <div class="card-head">
+                <h4>Canlı Oturum Kaydı</h4>
+                <span class="muted-sm" id="live-log-count">0 örnek</span>
+              </div>
+              <p class="muted-sm mb-12">Bağlıyken gelen tüm telemetri paketleri otomatik olarak oturum belleğinde birikir.</p>
+              <div class="btn-stack">
+                <button id="btn-export-live-csv" class="btn btn-primary">Canlı Kaydı CSV İndir</button>
+                <button id="btn-clear-live-log" class="btn btn-ghost">Oturum Belleğini Temizle</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h4>ESP32 Dahili RAM Kaydedici</h4>
+                <span class="muted-sm" id="ram-dump-status">Hazır</span>
+              </div>
+              <div class="btn-stack">
+                <button id="btn-ram-dump" class="btn btn-success">⬇ ESP32 RAM'den Kayıt Çek (DUMP)</button>
+                <div class="two-col-btns">
+                  <button id="btn-ram-start" class="btn btn-ghost btn-sm">RAM Başlat</button>
+                  <button id="btn-ram-stop" class="btn btn-ghost btn-sm">RAM Durdur</button>
+                </div>
+                <div class="two-col-btns">
+                  <button id="btn-ram-clear" class="btn btn-ghost btn-sm">RAM Temizle</button>
+                  <button id="btn-export-ram-csv" class="btn btn-primary btn-sm" disabled>RAM CSV İndir</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card stats-mini-card">
+              <div class="stat-box">
+                <span>Örnek</span>
+                <strong id="log-stat-count">0</strong>
+              </div>
+              <div class="stat-box">
+                <span>Süre</span>
+                <strong id="log-stat-dur">0 sn</strong>
+              </div>
+              <div class="stat-box">
+                <span>Tepe</span>
+                <strong id="log-stat-peak">--°C</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-col main-col">
+            <div class="card graph-card">
+              <div class="card-head">
+                <div>
+                  <h4 id="log-graph-title">Kayıt İnceleme Grafiği</h4>
+                  <span class="muted-sm">Canlı oturum veya ESP32 RAM dump verisi</span>
+                </div>
+                <div class="graph-actions">
+                  <button id="btn-log-src-live" class="btn btn-primary btn-xs">Canlı</button>
+                  <button id="btn-log-src-ram" class="btn btn-ghost btn-xs">ESP32 RAM</button>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="log-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEKME 4: BLE OTA & SİSTEM ==================== -->
+      <section id="tab-ota" class="tab-panel">
+        <div class="split-layout">
+          <div class="panel-col side-col">
+            <div class="card">
+              <div class="card-head">
+                <h4>Kablosuz BLE 5.0 Firmware OTA</h4>
+                <span class="muted-sm">zlib + CRC32</span>
+              </div>
+              <p class="muted-sm mb-12">ESP-IDF ile derlenen <code>isitici_utu_smd.bin</code> dosyasını seçin; telefon veya bilgisayardan kablosuz yükleyin. OTA başlarken SSR güvenlik için otomatik kesilir.</p>
+
+              <label class="file-drop" id="ota-file-drop">
+                <input type="file" id="ota-file-input" accept=".bin,application/octet-stream" hidden />
+                <div class="file-drop-icon">⬆</div>
+                <div id="ota-file-name" class="file-drop-title">Firmware (.bin) Dosyası Seç</div>
+                <div id="ota-file-meta" class="muted-sm">Veya dosyayı buraya sürükleyip bırakın</div>
+              </label>
+
+              <div class="ota-pin-row mt-12">
+                <label class="field-label">
+                  <span>Admin OTA PIN (Yetkili Güncelleme Şifresi)</span>
+                  <input id="ota-admin-pin" type="password" inputmode="numeric" class="text-input" placeholder="Admin PIN girin (OTA için zorunlu)" />
+                </label>
+              </div>
+
+              <div class="ota-progress-box mt-12 hidden" id="ota-progress-box">
+                <div class="ota-prog-head">
+                  <span id="ota-stage-msg">Hazırlanıyor...</span>
+                  <strong id="ota-pct-text">0%</strong>
+                </div>
+                <div class="ota-bar-track"><div id="ota-bar-fill" class="ota-bar-fill"></div></div>
+                <div class="ota-prog-stats muted-sm" id="ota-stats-text">—</div>
+              </div>
+
+              <button id="btn-ota-upload" class="btn btn-primary btn-lg full mt-12" disabled>BLE OTA YÜKLEMEYİ BAŞLAT</button>
+            </div>
+          </div>
+
+          <div class="panel-col main-col">
+            <div class="card">
+              <div class="card-head">
+                <h4>Cihaz &amp; Uygulama Bilgisi</h4>
+              </div>
+              <div class="info-kv-list">
+                <div class="kv"><span>Uygulama Katmanı</span><strong id="sys-transport">—</strong></div>
+                <div class="kv"><span>Bağlı Cihaz</span><strong id="sys-device">Bağlı değil</strong></div>
+                <div class="kv"><span>Aktif ESP32 Slotu</span><strong id="sys-slot">—</strong></div>
+                <div class="kv"><span>BLE MTU</span><strong id="sys-mtu">—</strong></div>
+                <div class="kv"><span>BLE Servis UUID</span><code class="mono-sm">...9abcdef0</code></div>
+              </div>
+
+              <div class="divider-line"></div>
+
+              <div class="card-head">
+                <h4>Araçlar &amp; Simülasyon</h4>
+              </div>
+              <div class="two-col-btns">
+                <button id="btn-demo-toggle" class="btn btn-ghost">▶ Demo Simülasyon Başlat</button>
+                <button id="btn-show-verse" class="btn btn-ghost">✦ Enfâl 8:17 Kartını Göster</button>
+              </div>
+              <p class="muted-sm mt-12">Demo simülasyonu, ütü bağlı değilken bile arayüzü ve SAC305 canlı reflow grafiğini test etmenizi sağlar.</p>
+            </div>
+
+            <!-- Yönetici Paneli (Yalnızca Admin hesaplarda görünür) -->
+            <div class="card hidden" id="admin-panel-card">
+              <div class="card-head">
+                <h4>🛡 Yönetici Paneli (Bulut Kullanım Logları &amp; Kullanıcılar)</h4>
+                <button id="btn-admin-refresh" class="btn btn-primary btn-xs">Yenile</button>
+              </div>
+              <div class="admin-toggles mb-12">
+                <label class="check-row"><input type="checkbox" id="chk-admin-approval" /> <span>Yeni kullanıcılar için manuel yönetici onayı zorunlu olsun (kapalı = otonom self-servis)</span></label>
+                <label class="check-row"><input type="checkbox" id="chk-admin-akdeniz" /> <span>Sadece @ogr.akdeniz.edu.tr / @akdeniz.edu.tr e-postalarına izin ver</span></label>
+              </div>
+              <div class="admin-tabs">
+                <button id="btn-admin-tab-logs" class="btn btn-primary btn-xs">Son Kullanımlar</button>
+                <button id="btn-admin-tab-users" class="btn btn-ghost btn-xs">Kullanıcılar &amp; Yetki</button>
+              </div>
+              <div id="admin-logs-wrap" class="admin-table-wrap mt-8">
+                <div class="muted-sm">Yükleniyor...</div>
+              </div>
+              <div id="admin-users-wrap" class="admin-table-wrap mt-8 hidden">
+                <div class="muted-sm">Yükleniyor...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobil Alt Sekme Çubuğu (Android APK & Dar Ekranlar) -->
+    <nav class="mobile-nav" aria-label="Mobil sekmeler">
+      <button class="mob-tab active" data-tab="reflow">
+        <span class="mob-ico">📈</span><span>Reflow</span>
+      </button>
+      <button class="mob-tab" data-tab="hotplate">
+        <span class="mob-ico">🔥</span><span>Tabla</span>
+      </button>
+      <button class="mob-tab" data-tab="logs">
+        <span class="mob-ico">📊</span><span>Kayıt</span>
+      </button>
+      <button class="mob-tab" data-tab="ota">
+        <span class="mob-ico">⚡</span><span>OTA</span>
+      </button>
+    </nav>
+  </div>
+
+</body>
+</html>
