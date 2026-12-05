@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <meta name="theme-color" content="#0b0f17" />
   <title>SMD Ütü Kontrol — Reflow &amp; Sıcak Tabla</title>
-  <script type="module" crossorigin src="./assets/index-DNRwcnhX.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-UfuadrdE.css">
+  <script type="module" crossorigin src="./assets/index-Co0O0S0r.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-3_c92xuA.css">
 </head>
 <body>
   <!-- Enfâl 8:17 Açılış Kartı -->
@@ -140,6 +140,75 @@
     </div>
   </div>
 
+  <!-- Özel Reflow Profili Oluştur / Düzenle Modalı -->
+  <div id="profile-modal" class="modal-overlay hidden">
+    <div class="modal-card profile-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="cp-modal-title">🧪 Özel Reflow Profili</h3>
+          <p class="muted-sm">Kendi lehim pastanıza veya kurutma/sökme işinize özel eğri oluşturun.</p>
+        </div>
+        <button id="cp-modal-close" class="btn btn-ghost btn-sm">Kapat</button>
+      </div>
+
+      <div class="cp-preview-wrap">
+        <canvas id="cp-preview-canvas"></canvas>
+      </div>
+      <div class="cp-summary-bar" id="cp-summary-bar">Tepe 215°C • Erime 183°C • Toplam ~4.8 dk</div>
+
+      <div class="form-grid-2 mt-10">
+        <label class="field-label">
+          <span>Profil Adı * (maks 18 kr.)</span>
+          <input id="cp-name" type="text" class="text-input" maxlength="18" placeholder="Örn: Kurutma / Özel" />
+        </label>
+        <label class="field-label">
+          <span>Erime / Liquidus (°C)</span>
+          <input id="cp-liquidus" type="number" class="text-input" min="50" max="270" step="1" value="183" />
+        </label>
+        <label class="field-label">
+          <span>Ön Isıtma Sıcaklığı (°C)</span>
+          <input id="cp-pre-c" type="number" class="text-input" min="45" max="270" step="1" value="140" />
+        </label>
+        <label class="field-label">
+          <span>Ön Isıtma Bitiş (sn)</span>
+          <input id="cp-pre-s" type="number" class="text-input" min="20" max="240" step="5" value="75" />
+        </label>
+        <label class="field-label">
+          <span>Soak Sıcaklığı (°C)</span>
+          <input id="cp-soak-c" type="number" class="text-input" min="45" max="270" step="1" value="175" />
+        </label>
+        <label class="field-label">
+          <span>Soak Bitiş (sn)</span>
+          <input id="cp-soak-s" type="number" class="text-input" min="35" max="400" step="5" value="150" />
+        </label>
+        <label class="field-label">
+          <span>Tepe Sıcaklık (°C • maks 270)</span>
+          <input id="cp-peak-c" type="number" class="text-input" min="80" max="270" step="1" value="215" />
+        </label>
+        <label class="field-label">
+          <span>Tepe Başlangıç (sn)</span>
+          <input id="cp-peak-s0" type="number" class="text-input" min="45" max="490" step="5" value="185" />
+        </label>
+        <label class="field-label">
+          <span>Tepe Bitiş (sn • maks 530)</span>
+          <input id="cp-peak-s1" type="number" class="text-input" min="50" max="530" step="5" value="205" />
+        </label>
+        <div class="cp-safety-note">
+          🛡 ESP32-S3 donanım sınırı: Tepe maks <strong>270 °C</strong> (315 °C acil kesme korunur).
+        </div>
+      </div>
+
+      <label id="cp-share-row" class="check-row mt-10 hidden">
+        <input type="checkbox" id="cp-share-lab" />
+        <span><strong>Lab Ortak Profili Olarak Paylaş</strong> (Firebase — laboratuvardaki herkesin uygulamasında görünür)</span>
+      </label>
+
+      <div class="cp-actions mt-12">
+        <button id="btn-cp-save" class="btn btn-success btn-lg full">✓ Kaydet &amp; Ütüye Uygula</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Bildirimi -->
   <div id="toast-container" class="toast-container"></div>
 
@@ -248,8 +317,11 @@
 
             <div class="card">
               <div class="card-head">
-                <h4>JEDEC Lehim Profili</h4>
-                <span class="muted-sm" id="profile-meta">245°C tepe</span>
+                <div>
+                  <h4>JEDEC Lehim Profili</h4>
+                  <span class="muted-sm" id="profile-meta">245°C tepe</span>
+                </div>
+                <button id="btn-add-profile" class="btn btn-primary btn-xs" title="Yeni özel reflow profili oluştur">+ Özel Profil</button>
               </div>
               <div id="profile-list" class="profile-grid"></div>
               <div class="action-row mt-12">
